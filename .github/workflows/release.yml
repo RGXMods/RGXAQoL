@@ -94,7 +94,7 @@ jobs:
           [[ -z "$summary" ]] && summary="See the release page."
 
           jq -n \
-            --arg title "RGX | AQoL ${tag}" \
+            --arg title "RGX | Automations ${tag}" \
             --arg url "https://github.com/${REPO}/releases/tag/${tag}" \
             --arg description "A new ${label,,} is live." \
             --arg summary "$summary" \

@@ -1,4 +1,4 @@
--- AQoL options: the panel opens from the minimap button and /qol, the brand is the RGX pair, and the
+-- Automations options: the panel opens from the minimap button and /qol, the brand is the RGX pair, and the
 -- panel is one page of five cards in two columns. Run from the repository root: luajit tests/Options.test.lua
 local function check(c, m) if not c then error("CHECK FAILED: " .. m, 2) end end
 local function read(p) local f = assert(io.open(p)); local s = f:read("*a"); f:close(); return s end
@@ -26,7 +26,7 @@ check(src:find("primary = { 0.545, 0.082, 0.220 }", 1, true), "primary is RGX re
 check(src:find("accent = { 0.741, 0.765, 0.780 }", 1, true), "accent is the RGX light grey")
 check(not src:find("0.929, 0.420, 0.522", 1, true), "the pink accent is gone")
 check(src:find('BRAND_STYLE = "materialround"', 1, true), "the panel uses the Material Round style")
-check(src:find('"|cff8B1538RGX|r |cffffffff|||r |cffffffffAQoL|r"', 1, true), "the title escapes its pipe (|||r)")
+check(src:find('"|cff8B1538RGX|r |cffffffff|||r |cffffffffAutomations|r"', 1, true), "the Automations title escapes its pipe (|||r)")
 check(not src:find("QoL Plus", 1, true), "no leftover QoL Plus branding")
 
 -- 3. Layout: one page of five cards in two framework columns.
@@ -51,6 +51,10 @@ check(n == 1, "UseEnglishLanguage appears once, only to clear old saves (" .. n 
 check(not src:find("ReloadButton", 1, true) and not src:find("ReloadCheck", 1, true), "no reload button")
 check(not read("RGXQoL_Locale.lua"):find("UseEnglishLanguage", 1, true), "the locale file ignores no language override")
 local toc = read("RGXQoL.toc")
+check(toc:find("## Title: |cff8B1538RGX|r |cffffffff|||r |cffffffffAutomations|r", 1, true), "the AddOns list renders the Automations title")
+check(toc:find("## X-DisplayName: RGX | Automations", 1, true), "publishing metadata uses the new brand")
+check(toc:find("## SavedVariables: RGXQoLDB", 1, true) and read(".pkgmeta"):find("package-as: RGXQoL", 1, true), "existing installs keep their folder and settings")
+check(src:find("compartmentText = RGXQoLLC.BrandTitle", 1, true) and src:find("sidebarTitle = RGXQoLLC.BrandTitle", 1, true), "the compartment and sidebar take the same brand")
 check(toc:find("IconTexture: Interface\\AddOns\\RGX-Framework\\media\\logo.tga", 1, true), "the TOC uses the RGX-Framework icon")
 check(src:find("RGX-Framework\\\\media\\\\round.tga", 1, true) and src:find("RGX-Framework\\\\media\\\\square.tga", 1, true), "minimap and chat use round.tga, the panel uses square.tga")
 check(io.open("media/icon.tga") == nil and io.open("RGXQoL.blp") == nil, "AQoL ships no icon file of its own")
@@ -60,11 +64,11 @@ check(fwMaj and (tonumber(fwMaj) > 2 or (tonumber(fwMaj) == 2 and tonumber(fwMin
 -- 5. Card headers carry no subtext; the chat prefix is not an option.
 check(not src:find("Text(vendors", 1, true) and not src:find("Text(party", 1, true) and not src:find("gossip and the override key", 1, true), "no description line under a card header")
 check(not src:find("UI:CreateStandardCard(host", 1, true), "no chat prefix box: the standard card is not used")
-check(src:find('label = "AQoL"', 1, true), "chat uses the [AQoL] label")
+check(src:find('label = "Automations"', 1, true), "chat uses the [Automations] label")
 local chatBlock = src:sub(src:find("RGXQoLLC.chat = RGX.CreateChat", 1, true), src:find("function RGXQoLLC:Print", 1, true))
 check(not chatBlock:find("brand", 1, true), "no custom brand string for chat")
 check(not src:find('L["List in the Addons menu"]', 1, true), "the Addons menu entry is not an option")
-check(src:find("local function FallbackChat", 1, true) and src:find("RGX:CreateChatPrefix", 1, true), "chat keeps the icon and [AQoL] prefix on an older framework")
+check(src:find("local function FallbackChat", 1, true) and src:find('RGX:CreateChatPrefix({ icon = CHAT_ICON, tag = "Automations"', 1, true), "chat keeps the icon and [Automations] prefix on an older framework")
 check(not src:find("loginMessage = false", 1, true) and src:find('L["Show welcome message"], "loginMessage"', 1, true) and src:find('key = "chatOutput"', 1, true), "the Chat card switch is chat output and Show welcome message is a tick")
 check(not src:find("FirstRunMessageSeen", 1, true) and src:find("RGXQoLLC.chat:Login(", 1, true), "the welcome message prints on every login, not only the first run")
 check(not src:find("compartment = RGXQoLDB", 1, true), "the Addons menu entry is always on")

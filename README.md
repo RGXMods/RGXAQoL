@@ -1,8 +1,8 @@
-# RGX | AQoL
+# RGX | Automations
 
-**Another Quality of Life** — quality-of-life enhancements for WoW Forever, built on RGX-Framework.
+Quality-of-life automation for WoW Forever, built on RGX-Framework.
 
-The folder and saved variables are still `RGXQoL`; only the in-game name changed.
+Formerly AQoL. The addon folder remains `RGXQoL` and the saved settings remain in `RGXQoLDB`.
 
 ## Features
 
