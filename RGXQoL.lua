@@ -190,7 +190,7 @@
 	-- Print text
 	-- Chat goes through the framework's shared chat helper (RGX-Framework 2.17.2+): the standard "chat output" and
 	-- "welcome message" options apply to every line this addon prints. On an older framework the same
-	-- "icon - [AQoL] message" line is built here from RGX:CreateChatPrefix, which has long existed.
+	-- "icon - [Automations] message" line uses the older CreateChatPrefix when needed.
 	local CHAT_ICON = "Interface\\AddOns\\RGX-Framework\\media\\round.tga"
 	local CHAT_COLOR = "8B1538"	-- the addon's primary brand colour (RGXQoLLC.Brand.primary)
 	local function FallbackChat()
@@ -198,7 +198,7 @@
 		local function isOn(key) local db = _G.RGXQoLDB; return not (db and db[key] == false) end
 		function chat:Print(text)
 			if not isOn("chatOutput") then return end
-			local prefix = RGX.CreateChatPrefix and RGX:CreateChatPrefix({ icon = CHAT_ICON, tag = "AQoL", tagColor = CHAT_COLOR }) or "[AQoL]"
+			local prefix = RGX.CreateChatPrefix and RGX:CreateChatPrefix({ icon = CHAT_ICON, tag = "Automations", tagColor = CHAT_COLOR }) or "[Automations]"
 			print(prefix .. " " .. tostring(text))
 		end
 		function chat:Login(text)
@@ -208,8 +208,8 @@
 	end
 	RGXQoLLC.chat = RGX.CreateChat and RGX:CreateChat({
 		storage = function() return _G.RGXQoLDB end,
-		name = "RGX AQoL",
-		label = "AQoL",
+		name = "RGX Automations",
+		label = "Automations",
 		icon = CHAT_ICON,
 		tagColor = CHAT_COLOR,
 		tag = "[RGXQoL]",
@@ -229,8 +229,8 @@
 	local function BrandHex(c)
 		return string.format("|cff%02X%02X%02X", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
 	end
-	-- "RGX | AQoL": a literal pipe is written "||" in a WoW string, so the pipe plus the colour reset is "|||r".
-	RGXQoLLC.BrandTitle = "|cff8B1538RGX|r |cffffffff|||r |cffffffffAQoL|r"
+	-- The literal pipe and adjacent color reset are "|||r" in a WoW display string.
+	RGXQoLLC.BrandTitle = "|cff8B1538RGX|r |cffffffff|||r |cffffffffAutomations|r"
 	-- The same title with the live primary in place of the RGX red (the pipe escape is unchanged).
 	local function MakeTitle() return BrandHex(RGXQoLLC.Brand.primary) .. RGXQoLLC.BrandTitle:sub(11) end
 
@@ -1368,7 +1368,6 @@
 					tooltip = {
 						title = RGXQoLLC.BrandTitle,
 						lines = {
-							{ left = "|cffffffffAnother Quality of Life|r" },
 							{ left = "|cff8B1538Left-Click|r", right = "|cffffffffOpen options|r" },
 							{ left = "|cff4ecdc4Left-Drag|r", right = "|cffffffffMove around minimap|r" },
 							{ left = "|cffe74c3cCtrl+Right-Click|r", right = "|cffffffffHide minimap icon|r" },
@@ -1398,7 +1397,7 @@
 		----------------------------------------------------------------------
 
 		-- Welcome message on every login, the two-line RGX format: line one says it loaded and how to get help, line
-		-- two is the version, each under the icon - [AQoL] prefix. The "Show welcome message" switch and the
+		-- two is the version, each under the icon - [Automations] prefix. The "Show welcome message" switch and the
 		-- framework-wide login switch silence both lines.
 		RGX:After(1, function()
 			RGXQoLLC.chat:Login("Loaded successfully. Type |cfffff569/qol help|r for commands.")
@@ -2800,7 +2799,7 @@ RGX:RegisterEvent("PLAYER_LOGOUT", eventHandler, "RGXQoL_PlayerLogout")
 			addonName = "RGXQoL",
 			title = function() RGXQoLLC:RefreshBrand() return RGXQoLLC.BrandTitle end,
 			sidebarTitle = RGXQoLLC.BrandTitle,
-			subtitle = L["Another Quality of Life"],
+			subtitle = L["Quality-of-life automation for WoW Forever"],
 			icon = "Interface\\AddOns\\RGX-Framework\\media\\square.tga",
 			-- Design:SetTheme only accepts numeric colour tables; hex strings are ignored.
 			theme = RGXQoLLC.Brand,

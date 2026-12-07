@@ -1,4 +1,4 @@
-# RGX | AQoL — Another Quality of Life
+# RGX | Automations
 
 Quality-of-life automation for **WoW Forever**, built on RGX-Framework.
 
