@@ -424,6 +424,20 @@
 
 		end
 
+		-- NPC identity is SecretWhenUnitIdentityRestricted on Forever. Never
+		-- split or stringify a GUID the framework access predicate rejects.
+		local function AccessibleNpcID(unit)
+			local guid = UnitGUID(unit)
+			local api = RGX and RGX.API
+			if api and type(api.CanAccessValue) == "function" then
+				if not api.CanAccessValue(guid) then return nil end
+			elseif guid == nil then
+				return nil
+			end
+			if type(guid) ~= "string" then return nil end
+			return (select(6, strsplit("-", guid)))
+		end
+
 		----------------------------------------------------------------------
 		-- Automate gossip (no reload required)
 		----------------------------------------------------------------------
@@ -467,9 +481,8 @@
 				-- Resurrection gossip belongs to its own explicitly enabled feature.
 				if UnitIsGhost("player") then return end
 				-- Special treatment for specific NPCs
-				local npcGuid = UnitGUID("npc") or nil
-				if npcGuid and not IsShiftKeyDown() then
-					local void, void, void, void, void, npcID = strsplit("-", npcGuid)
+				local npcID = AccessibleNpcID("npc")
+				if npcID and not IsShiftKeyDown() then
 					if npcID then
 						-- Skip gossip with no alt key requirement
 						if npcID == "999999999"	-- Reserved for future use
@@ -530,9 +543,8 @@
 
 			-- Funcion to ignore specific NPCs
 			local function isNpcBlocked(actionType)
-				local npcGuid = UnitGUID("npc") or nil -- works when SoftTargetInteract set to 3
-				if npcGuid then
-					local void, void, void, void, void, npcID = strsplit("-", npcGuid)
+				local npcID = AccessibleNpcID("npc") -- works when SoftTargetInteract set to 3
+				if npcID then
 					if npcID then
 						-- Ignore specific NPCs for selecting, accepting and turning-in quests (required if automation has consequences)
 						if npcID == "15192"	-- Anachronos (Caverns of Time)
