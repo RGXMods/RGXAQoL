@@ -1,5 +1,15 @@
 # RGX | AQoL
 
+## 2.1.27
+
+Needs RGX-Framework 2.19.0.
+
+- Restored automatic quest acceptance on Forever when NPC identity is restricted: quest and gossip handlers never split, compare or stringify a secret GUID.
+- The quest auto-complete path uses `C_QuestLog.GetInfo(index).isAutoComplete` on Forever, with the legacy quest-log functions as fallback.
+- NPC debug commands print a restricted-identity message instead of erroring, and the spirit-healer/resurrection comparisons fail safe.
+- Repeatable accepted and turned-in quests stay manual while NPC identity is unavailable; curated consequential NPC blocks still apply on clients that expose identity.
+- Added handler-level secret-GUID regressions for `QUEST_DETAIL`, `GOSSIP_SHOW`, missing framework predicates, and Forever auto-complete.
+
 ## 2.1.26
 
 - The spirit healer automation completes the whole visit: it picks the spirit healer's single gossip choice, then accepts the resurrection and its second resurrection-sickness confirmation. Hold Shift to cancel; other NPCs and menus with several choices stay manual.
