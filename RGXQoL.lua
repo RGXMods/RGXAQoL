@@ -111,6 +111,35 @@
 		return hooksecurefunc(name, func)
 	end
 
+	-- Secret unit identity (Forever): never split, compare or stringify a value
+	-- the client marks secret. Fail closed when no access predicate exists.
+	local function AccessibleValue(value)
+		if value == nil then return false end
+		local api = RGX and RGX.API
+		if api and type(api.CanAccessValue) == "function" then
+			return api.CanAccessValue(value) == true
+		end
+		if type(canaccessvalue) == "function" then
+			return canaccessvalue(value) == true
+		end
+		if type(issecretvalue) == "function" then
+			return not issecretvalue(value)
+		end
+		return false
+	end
+
+	local function AccessibleNpcID(unit)
+		local guid = UnitGUID(unit)
+		if type(guid) ~= "string" or not AccessibleValue(guid) then return nil end
+		return (select(6, strsplit("-", guid)))
+	end
+
+	local function AccessibleUnitName(unit)
+		local name, realm = UnitName(unit)
+		if type(name) ~= "string" or not AccessibleValue(name) then return nil end
+		return name, realm
+	end
+
 	-- WoW Forever beta safety: shadow risky WoW API globals with safe
 	-- fallbacks so the entire 14k-line file can use the standard names
 	-- without nil crashes on the beta client.
@@ -424,20 +453,6 @@
 
 		end
 
-		-- NPC identity is SecretWhenUnitIdentityRestricted on Forever. Never
-		-- split or stringify a GUID the framework access predicate rejects.
-		local function AccessibleNpcID(unit)
-			local guid = UnitGUID(unit)
-			local api = RGX and RGX.API
-			if api and type(api.CanAccessValue) == "function" then
-				if not api.CanAccessValue(guid) then return nil end
-			elseif guid == nil then
-				return nil
-			end
-			if type(guid) ~= "string" then return nil end
-			return (select(6, strsplit("-", guid)))
-		end
-
 		----------------------------------------------------------------------
 		-- Automate gossip (no reload required)
 		----------------------------------------------------------------------
@@ -687,21 +702,35 @@
 				end
 			end
 
-			-- Function to check if quest requires a blocked item
+			local BlockedQuestItemIDs = {} -- Curated item IDs that must stay manual.
+
+			local function QuestID()
+				return type(GetQuestID) == "function" and GetQuestID() or nil
+			end
+
+			local function IsRepeatableQuest(questID)
+				if type(questID) ~= "number" then return false end
+				if C_QuestLog and type(C_QuestLog.IsRepeatableQuest) == "function" then
+					return C_QuestLog.IsRepeatableQuest(questID) == true
+				end
+				return false
+			end
+
+			-- Function to check if quest requires a blocked item. GetQuestItemLink
+			-- is the authoritative identity path on Forever; names are not ItemInfo.
 			local function QuestRequiresBlockedItem()
 				for i = 1, 6 do
 					local progItem = _G["QuestProgressItem" ..i] or nil
-					if progItem and progItem:IsShown() and progItem.type == "required" then
-						if progItem.objectType == "item" then
-							local name, texture, numItems = GetQuestItemInfo("required", i)
-							if name then
-								local itemID = C_Item.GetItemInfoInstant(name)
-								if itemID then
-									if itemID == 9999999999 then -- Reserved for future use
-										return true
-									end
-								end
-							end
+					if progItem and progItem:IsShown() and progItem.type == "required"
+						and progItem.objectType == "item" then
+						local link = type(GetQuestItemLink) == "function" and GetQuestItemLink("required", i) or nil
+						local itemID = link and GetItemInfoFromHyperlink(link) or nil
+						if not itemID then
+							local _, _, _, _, _, maybeID, maybeLink = GetQuestItemInfo("required", i)
+							itemID = maybeID or (maybeLink and GetItemInfoFromHyperlink(maybeLink))
+						end
+						if itemID and (itemID == 9999999999 or BlockedQuestItemIDs[itemID]) then
+							return true
 						end
 					end
 				end
@@ -826,6 +855,9 @@
 					if RGXQoLLC["AutoQuestAvailable"] == "On" then
 						-- Don't accept blocked quests
 						if isNpcBlocked("Accept") then return end
+						-- Anonymous NPC identity cannot prove an escort exception;
+						-- consequential repeatable offers stay manual as a safe fallback.
+						if not AccessibleNpcID("npc") and IsRepeatableQuest(QuestID()) then return end
 						-- Accept quest
 						AcceptQuest()
 						-- HideUIPanel(QuestFrame)
@@ -835,6 +867,7 @@
 				-- Accept quests which require confirmation (such as sharing escort quests)
 				if event == "QUEST_ACCEPT_CONFIRM" then
 					if RGXQoLLC["AutoQuestAvailable"] == "On" then
+						if not AccessibleNpcID("npc") and IsRepeatableQuest(QuestID()) then return end
 						ConfirmAcceptQuest()
 						StaticPopup_Hide("QUEST_ACCEPT")
 					end
@@ -849,6 +882,7 @@
 					if RGXQoLLC["AutoQuestCompleted"] == "On" then
 						-- Don't continue quests for blocked NPCs
 						if isNpcBlocked("Complete") then return end
+						if not AccessibleNpcID("npc") and IsRepeatableQuest(QuestID()) then return end
 						-- Don't continue if quest requires blocked item
 						if QuestRequiresBlockedItem() then return end
 						-- Don't continue if quest requires gold
@@ -863,6 +897,7 @@
 					if RGXQoLLC["AutoQuestCompleted"] == "On" then
 						-- Don't complete quests for blocked NPCs
 						if isNpcBlocked("Complete") then return end
+						if not AccessibleNpcID("npc") and IsRepeatableQuest(QuestID()) then return end
 						-- Don't complete if quest requires blocked item
 						if QuestRequiresBlockedItem() then return end
 						-- Don't complete if quest requires gold
@@ -877,9 +912,21 @@
 				-- Show quest dialog for quests that use the objective tracker (it will be completed automatically)
 				if event == "QUEST_AUTOCOMPLETE" then
 					if RGXQoLLC["AutoQuestCompleted"] == "On" then
-						local index = C_QuestLog and C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(arg1)
-							or GetQuestLogIndexByID and GetQuestLogIndexByID(arg1)
-						if index and GetQuestLogIsAutoComplete and GetQuestLogIsAutoComplete(index) and ShowQuestComplete then
+						local index
+						if C_QuestLog and type(C_QuestLog.GetLogIndexForQuestID) == "function" then
+							index = C_QuestLog.GetLogIndexForQuestID(arg1)
+						elseif type(GetQuestLogIndexByID) == "function" then
+							index = GetQuestLogIndexByID(arg1)
+						end
+						local isAuto
+						if index and C_QuestLog and type(C_QuestLog.GetInfo) == "function" then
+							local info = C_QuestLog.GetInfo(index)
+							if info then isAuto = info.isAutoComplete end
+						end
+						if index and isAuto == nil and type(GetQuestLogIsAutoComplete) == "function" then
+							isAuto = GetQuestLogIsAutoComplete(index)
+						end
+						if index and isAuto and type(ShowQuestComplete) == "function" then
 							ShowQuestComplete(index)
 						end
 					end
@@ -934,7 +981,8 @@
 							if RGXQoLLC["AutoQuestAvailable"] == "On" then
 								local GossipQuests = C_GossipInfo.GetAvailableQuests()
 								for titleIndex, questInfo in ipairs(GossipQuests) do
-									if questInfo.questID and DoesQuestHaveRequirementsMet(questInfo.title) then
+									if questInfo.questID and DoesQuestHaveRequirementsMet(questInfo.title)
+										and (AccessibleNpcID("npc") or not questInfo.repeatable) then
 										return C_GossipInfo.SelectAvailableQuest(questInfo.questID)
 									end
 								end
@@ -1214,6 +1262,7 @@
 					elseif GameLocale == "frFR" then chainLoc = "Esprit enchaîné"
 					elseif GameLocale == "itIT" then chainLoc = "Spirito Incatenato"
 					end
+					if not AccessibleValue(arg1) then return end
 					if arg1 == chainLoc then return end
 					-- Resurrect
 					local resTimer = GetCorpseRecoveryDelay()
@@ -1317,7 +1366,7 @@
 				-- Never select arbitrary ghost gossip or guess from English menu text.
 				if type(SPIRIT_HEALER_RELEASE_RED) ~= "string" then return end
 				local healerName = SPIRIT_HEALER_RELEASE_RED:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-				if UnitName("npc") ~= healerName then return end
+				if AccessibleUnitName("npc") ~= healerName then return end
 				local options = RGX.API.GetGossipOptions()
 				if type(options) ~= "table" or #options ~= 1 then return end
 				local option = options[1]
@@ -1676,13 +1725,12 @@ RGX:RegisterEvent("PLAYER_LOGOUT", eventHandler, "RGXQoL_PlayerLogout")
 				return
 			elseif str == "npcid" then
 				-- Print NPC ID
-				local npcName = UnitName("target")
-				local npcGuid = UnitGUID("target") or nil
-				if npcName and npcGuid then
-					local void, void, void, void, void, npcID = strsplit("-", npcGuid)
-					if npcID then
-						RGXQoLLC:Print(npcName .. ": |cffffffff" .. npcID)
-					end
+				local npcName = AccessibleUnitName("target")
+				local npcID = AccessibleNpcID("target")
+				if npcName and npcID then
+					RGXQoLLC:Print(npcName .. ": |cffffffff" .. npcID)
+				else
+					RGXQoLLC:Print("NPC identity is restricted on this client.")
 				end
 				return
 			elseif str == "id" then
@@ -1710,10 +1758,9 @@ RGX:RegisterEvent("PLAYER_LOGOUT", eventHandler, "RGXQoL_PlayerLogout")
 						return
 					end
 					-- NPC
-					local npcName = UnitName("mouseover")
-					local npcGuid = UnitGUID("mouseover") or nil
-					if npcName and npcGuid then
-						local void, void, void, void, void, npcID = strsplit("-", npcGuid)
+					local npcName = AccessibleUnitName("mouseover")
+					local npcID = AccessibleNpcID("mouseover")
+					if npcName and npcID then
 						if npcID then
 							RGXQoLLC.FactoryEditBox.f:SetText(L["NPC"] .. ": " .. npcName .. " (" .. npcID .. ")")
 							return
@@ -1983,7 +2030,7 @@ RGX:RegisterEvent("PLAYER_LOGOUT", eventHandler, "RGXQoL_PlayerLogout")
 					RGXQoLLC:Print("AutoFollow disabled.")
 				else
 					-- No ticker is active so create one
-					local targetName, targetRealm = UnitName("target")
+					local targetName, targetRealm = AccessibleUnitName("target")
 					if not targetName or not UnitIsPlayer("target") or UnitIsUnit("player", "target") then
 						RGXQoLLC:Print("Invalid target.")
 						return
@@ -2462,13 +2509,12 @@ RGX:RegisterEvent("PLAYER_LOGOUT", eventHandler, "RGXQoL_PlayerLogout")
 			elseif str == "gossinfo" then
 				-- Print gossip frame information
 				if GossipFrame:IsShown() then
-					local npcName = UnitName("npc")
-					local npcGuid = UnitGUID("npc") or nil
-					if npcName and npcGuid then
-						local void, void, void, void, void, npcID = strsplit("-", npcGuid)
-						if npcID then
-							RGXQoLLC:Print(npcName .. ": |cffffffff" .. npcID)
-						end
+					local npcName = AccessibleUnitName("npc")
+					local npcID = AccessibleNpcID("npc")
+					if npcName and npcID then
+						RGXQoLLC:Print(npcName .. ": |cffffffff" .. npcID)
+					else
+						RGXQoLLC:Print("NPC identity is restricted on this client.")
 					end
 					RGXQoLLC:Print("Available quests: |cffffffff" .. C_GossipInfo.GetNumAvailableQuests())
 					RGXQoLLC:Print("Active quests: |cffffffff" .. C_GossipInfo.GetNumActiveQuests())
