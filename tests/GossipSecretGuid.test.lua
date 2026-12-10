@@ -5,8 +5,8 @@ local file = assert(io.open("RGXQoL.lua"))
 local source = file:read("*a")
 file:close()
 
-local first = assert(source:find("local function AccessibleNpcID", 1, true))
-local last = assert(source:find("\n\t\tend\n", first, true)) + #"\n\t\tend\n"
+local first = assert(source:find("local function AccessibleValue", 1, true))
+local last = assert(source:find("-- WoW Forever beta safety", first, true)) - 1
 local code = source:sub(first, last) .. "\nreturn AccessibleNpcID\n"
 
 local gossipStart = assert(source:find("local function OnGossipShow(event)", 1, true))

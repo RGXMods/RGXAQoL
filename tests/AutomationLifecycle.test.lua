@@ -201,6 +201,56 @@ scenario("escort acceptance is opt-in and preserves other quest guards", functio
     check(reload.accepted() == 1, "disabling immediately restores manual escorts")
     check(#test.errors == 0 and #reload.errors == 0, "escort paths report no callback errors")
 end)
+scenario("restricted NPC identity does not abort quest acceptance", function()
+    local test = boot("RGXQoL", { AutomateQuests = "On" })
+    local secret = {}
+    test.env.UnitGUID = function(unit) return unit == "npc" and secret or nil end
+    test.env.RGXFramework.API.CanAccessValue = function(value) return value ~= secret end
+    test.fire("QUEST_DETAIL")
+    check(test.accepted() == 1, "QUEST_DETAIL accepts when NPC identity is restricted")
+    check(#test.errors == 0, table.concat(test.errors, "\n"))
+end)
+scenario("restricted identity does not abort gossip selection", function()
+    local test = boot("RGXQoL", { AutomateQuests = "On", AutomateGossip = "On" })
+    local secret = {}
+    test.env.UnitIsGhost = function() return false end
+    test.env.UnitGUID = function(unit) return unit == "npc" and secret or nil end
+    test.env.RGXFramework.API.CanAccessValue = function(value) return value ~= secret end
+    test.quests({ { questID = 7, title = "Ordinary quest" } })
+    test.fire("GOSSIP_SHOW")
+    check(test.selected() == 7 and test.accepted() == 1, "gossip selection and acceptance continue")
+    check(#test.errors == 0, table.concat(test.errors, "\n"))
+end)
+scenario("missing CanAccessValue falls back to the client predicate", function()
+    local test = boot("RGXQoL", { AutomateQuests = "On" })
+    local secret = {}
+    test.env.RGXFramework.API.CanAccessValue = nil
+    test.env.canaccessvalue = function(value) return value ~= secret end
+    test.env.UnitGUID = function(unit) return unit == "npc" and secret or nil end
+    test.fire("QUEST_DETAIL")
+    check(test.accepted() == 1, "global predicate prevents restricted identity from aborting")
+    check(#test.errors == 0, table.concat(test.errors, "\n"))
+end)
+scenario("no identity predicate fails closed without aborting automation", function()
+    local test = boot("RGXQoL", { AutomateQuests = "On" })
+    test.env.RGXFramework.API.CanAccessValue = nil
+    test.env.UnitGUID = function() return "Creature-0-0-0-0-467-0" end
+    test.fire("QUEST_DETAIL")
+    check(test.accepted() == 1, "unverifiable identity is not stringified and quest still accepts")
+    check(#test.errors == 0, table.concat(test.errors, "\n"))
+end)
+scenario("Forever auto-complete uses C_QuestLog.GetInfo", function()
+    local test = boot("RGXQoL", { AutomateQuests = "On" })
+    local shown
+    test.env.C_QuestLog = {
+        GetLogIndexForQuestID = function(id) return id == 4242 and 3 or nil end,
+        GetInfo = function(index) return index == 3 and { isAutoComplete = true } or nil end,
+    }
+    test.env.ShowQuestComplete = function(index) shown = index end
+    test.fire("QUEST_AUTOCOMPLETE", 4242)
+    check(shown == 3, "isAutoComplete from C_QuestLog.GetInfo opens the completion frame")
+    check(#test.errors == 0, table.concat(test.errors, "\n"))
+end)
 scenario("real checkbox changes survive a fresh load without a logout callback", function()
     local test = boot("RGXQoL")
     local UI = {}

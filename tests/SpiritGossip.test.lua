@@ -24,7 +24,8 @@ local env = {
         After = function(_, _, callback) pending[#pending + 1] = callback end,
     },
     UnitIsGhost = function(unit) check(unit == "player"); return ghost end,
-    UnitName = function(unit) check(unit == "npc"); return npc end,
+    AccessibleUnitName = function(unit) check(unit == "npc"); return npc end,
+    AccessibleValue = function(value) return value ~= nil end,
     IsShiftKeyDown = function() return shift end,
     SPIRIT_HEALER_RELEASE_RED = "|cffff2020Spirit Healer|r",
     C_GossipInfo = {
