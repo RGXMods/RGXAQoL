@@ -1,71 +1,113 @@
-# RGX | Automations
+<div align="center">
 
-Quality-of-life automation for WoW Forever, built on RGX-Framework.
+<img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/logo.png" alt="RGX logo" width="144">
 
-Formerly AQoL. The addon folder remains `RGXQoL` and the saved settings remain in `RGXQoLDB`.
+# <span style="color:#8B1538">R</span><span style="color:#8B1538">G</span><span style="color:#8B1538">X</span> <span style="color:#3598db">|</span> <span style="color:#ED6B85">Automations</span>
 
-## Features
+### <span style="color:#e67e23">Quality-of-life automation for WoW Forever</span>
 
-- One framework-hosted settings page (`/qol`) with Chat, Vendors, Minimap, Questing, and Party and death cards.
-- Optional quest acceptance, quest turn-in, and gossip automation with an override key.
-- Automatic junk sales and repairs, with optional chat summaries.
-- Optional summon and resurrection acceptance, PvP/open-world release, and spirit-healer resurrection.
+[![Release](https://img.shields.io/github/v/release/RGXMods/RGXQoL?style=for-the-badge&logo=github&color=8B1538)](https://github.com/RGXMods/RGXQoL/releases)
+[![WoW Forever](https://img.shields.io/badge/WoW-Forever-58be81?style=for-the-badge&logo=worldofwarcraft&logoColor=white)](https://worldofwarcraft.blizzard.com/)
+[![License](https://img.shields.io/github/license/RGXMods/RGXQoL?style=for-the-badge&color=2dc26b)](LICENSE)
 
-### Quest and resurrection automation
+[![CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=flat-square&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/rgx-aqol)
+[![Discord](https://img.shields.io/badge/Discord-RealmGX-5865f2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/N7kdKAHVVF)
 
-Turn on the **Questing** card and **Accept available quests** to accept quests
-automatically. **Require override key** reverses the selected key's behavior:
-when enabled, hold the key to automate; otherwise, hold it to pause automation.
-Quest exclusions and item/gold requirements still apply.
+**[Features](#features) | [Installation](#installation) | [Commands](#commands) | [Compatibility](#compatibility) | [Support](#support)**
 
-**Accept escort quests** opts into accepting the previously excluded escort-NPC
-offers. It is off by default and also requires **Accept available quests** and
-the Questing card to be on. The override key still pauses automation, and
-unrelated consequential-NPC exclusions remain in place. Escort detection uses
-the addon's existing NPC exclusion list, not a universal quest-type classifier.
+</div>
 
-The left column contains Minimap, Questing, and Vendors; the right column
-contains Chat and Party and death. Automation edits update SavedVariables
-immediately instead of depending solely on a logout callback.
+---
 
-**Accept spirit healer resurrection** belongs to **Party and death**, not
-Questing. It selects the standard, client-localized Spirit Healer's single
-gossip choice and then accepts the resurrection confirmation, including its
-second sickness confirmation. Hold Shift to cancel. Unrelated NPCs and
-ambiguous multiple-choice menus remain manual. Turning the option or its card
-off also cancels pending automatic confirmation.
+## <span style="color:#8B1538">What Is Automations?</span>
 
-## Compatibility
+**RGX | Automations** removes the small, repeated chores from a Forever
+session: it accepts quests and turn-ins, automates gossip, sells junk, repairs
+gear, and handles the usual summons, resurrections, and death releases — each
+behind its own switch.
 
-- WoW Forever (classic beta, interface `16001`)
+Formerly released as **AQoL**. The addon folder is still `RGXQoL` and saved
+settings remain in `RGXQoLDB`, so existing installs keep their configuration.
 
-### RGX Guides Quest-Automation Coexistence
+## <span style="color:#8B1538">Features</span>
 
-When RGX Guides is loaded with staged quest automation active, QoL's automate-quests handler defers to Guides for NPC/quest interactions within an active guide step. The gate probes `C_AddOns.IsAddOnLoaded("RGXGuides")` and the zero-arg guide-state callable `RGXGuides.QuestAutoAccept()`, which reports whether an active guide step owns the current interaction. That callable is the Guides-side contract defined by realmgx-guides#4; its implementation is tracked in realmgx-guides#17 — until that issue lands and ships on the Guides repo, no shipped Guides release exposes it, so the QoL side simply never takes the deferral branch. Once realmgx-guides#17 ships, at each automation decision point (quest accept, quest turn-in, quest select), if Guides is loaded and its callable reports an active guide step covering the current NPC/quest, QoL returns early instead of proceeding.
+| | Feature | What it provides |
+|---|---|---|
+| | **Questing** | Accept available and escort quests, turn in completed quests, and automate gossip |
+| | **Override key** | Holds automation back — or enables it on demand — with a configurable key |
+| | **Vendors** | Sells junk and repairs automatically, with optional chat summaries |
+| | **Party and death** | Accepts summons and resurrections, releases in PvP or the open world, and accepts spirit-healer resurrections |
+| | **Chat summaries** | Reports sales and repairs in chat when you want the receipts |
+| | **Minimap control** | One toggle for the settings page and an optional minimap button |
+| | **Immediate saving** | Every change writes to SavedVariables instead of waiting for logout |
+| | **Guides coexistence** | Defers quest interactions to an active RGX Guides step instead of double-accepting |
 
-When RGX Guides is absent or disabled, QoL automation behavior is unchanged. Precedence rule: Guides-specific automation takes priority over QoL generic automation for covered interactions; QoL handles only quests not owned by an active Guides step. This prevents double-accept of the same quest.
+> Escort acceptance is opt-in and still honours the addon's NPC exclusions.
+> Consequential NPCs and ambiguous multi-choice menus stay manual.
 
-## Requirements
+## <span style="color:#8B1538">Commands</span>
 
-- [RGX-Framework](https://github.com/RGXMods/RGX-Framework) must be installed and enabled.
+```text
+/qol                  # Opens the options panel
+/rl                   # Reloads the UI
+```
 
-## Installation
+The settings page is hosted in the game's AddOns options; the minimap button
+toggles the same page.
 
-1. Install RGX-Framework.
-2. Copy this repository into your `Interface/AddOns` directory as `RGXQoL`.
-3. Restart the game client.
+## <span style="color:#8B1538">Compatibility and Requirements</span>
 
-## Commands
+- **WoW Forever** — `16001`
+- [RGX-Framework](https://github.com/RGXMods/RGX-Framework) is required and must be enabled.
+- Retail and the Classic clients are not packaged.
 
-| Command | Action |
-| --- | --- |
-| `/qol` | Open the options panel |
-| `/rl` | Reload the UI |
+## <span style="color:#8B1538">Installation</span>
 
-## License And Attribution
+1. Install Automations from [CurseForge](https://www.curseforge.com/wow/addons/rgx-aqol) or [GitHub Releases](https://github.com/RGXMods/RGXQoL/releases).
+2. Install the required [RGX-Framework](https://github.com/RGXMods/RGX-Framework) dependency if your addon manager does not resolve it automatically.
+3. Copy the folder into `Interface/AddOns` as `RGXQoL` if you install manually.
+4. Launch Forever, enable both addons, and type `/qol`.
 
+Existing AQoL installs can keep their folder and saved settings; the display
+name changed, not the addon identity.
 
-## Links
+## <span style="color:#8B1538">Configuration</span>
 
-- Development (GitLab): `rgxmods/warcraft/RGXAQoL`
-- Distribution mirror (GitHub): [RGXMods/RGXAQoL](https://github.com/RGXMods/RGXAQoL)
+The page is split into five cards: **Minimap**, **Questing**, **Vendors** on
+the left, and **Chat** and **Party and death** on the right. Turning a card
+off disables its automations without losing the individual choices inside it.
+
+**Require override key** reverses the chosen key: when enabled, hold the key
+to automate; otherwise hold it to pause automation. **Accept spirit healer
+resurrection** lives under Party and death and selects the client-localized
+Spirit Healer option, including the second sickness confirmation. Hold Shift
+to cancel.
+
+When RGX Guides is loaded and owns the current guide step, Automations defers
+that interaction to Guides. With Guides absent or inactive, behavior is
+unchanged.
+
+## <span style="color:#8B1538">Troubleshooting</span>
+
+- **Nothing is automated** — confirm the card and the specific toggle are both on, and that the override key is not held.
+- **A quest was skipped** — the NPC may be excluded as consequential, or an active Guides step owns it.
+- **Vendors do not sell or repair** — the option only acts at a merchant that offers those services.
+- **Resurrection was not accepted** — ambiguous spirit-healer menus stay manual by design.
+
+## <span style="color:#8B1538">Support</span>
+
+- **Discord:** [RealmGX](https://discord.gg/N7kdKAHVVF)
+- **Issues and source:** [GitHub](https://github.com/RGXMods/RGXQoL)
+- **Development:** [GitLab](https://gitlab.dicematrix.cloud/rgxmods/warcraft/RGXAQoL)
+
+## <span style="color:#8B1538">License</span>
+
+See [`LICENSE`](LICENSE).
+
+---
+
+<div align="center">
+
+**Part of the [RealmGX](https://realmgx.com) community project.**
+
+</div>
