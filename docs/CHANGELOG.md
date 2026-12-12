@@ -1,5 +1,14 @@
 # RGX | AQoL
 
+## 2.1.28
+
+Needs RGX-Framework 2.19.0.
+
+- All 11 non-English WoW locales now ship complete, genuine native-script text: Simplified and Traditional Chinese, Russian, Korean, German, Latin American and European Spanish, French, Italian, Brazilian and European Portuguese.
+- Repaired every accent destroyed during the 2.0 encoding loss (321 replacement characters) and re-authored the blocks whose values had been reduced to question marks.
+- Added the missing Italian block entries and the new `ptPT` (European Portuguese) block.
+- Added `tests/Locale.test.lua`: 11 locales x 111 entries, identical key sets, no replacement characters and no question-mark-destroyed values.
+
 ## 2.1.27
 
 Needs RGX-Framework 2.19.0.
