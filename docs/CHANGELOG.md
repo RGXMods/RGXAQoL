@@ -1,5 +1,10 @@
 # RGX | AQoL
 
+## 2.1.29
+
+- Added the 29 missing user-facing option and message keys to all 11 locale blocks, with native text and preserved colour codes.
+- Locale coverage is now 140 keys per locale with full parity.
+
 ## 2.1.28
 
 Needs RGX-Framework 2.19.0.

@@ -4,7 +4,7 @@
 
 local source = assert(io.open("RGXQoL_Locale.lua", "rb")):read("*a")
 local locales = { "zhCN", "zhTW", "ruRU", "koKR", "deDE", "esMX", "esES", "frFR", "itIT", "ptBR", "ptPT" }
-local expected = 111
+local expected = 140
 local reference
 
 for _, loc in ipairs(locales) do
