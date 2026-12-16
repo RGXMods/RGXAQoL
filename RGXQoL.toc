@@ -3,17 +3,17 @@
 ## Title: |cff8B1538RGX|r |cffffffff|||r |cffffffffAutomations|r
 ## Notes: Quality-of-life automation for WoW Forever.
 
-## Version: 2.1.29
+## Version: 2.1.30
 ## X-DisplayName: RGX | Automations
 ## Author: DonnieDice
-## Category: RealmGX
-## Group: RealmGX
+## Category: RGX
+## Group: RGX
 ## SavedVariables: RGXQoLDB
 ## LoadSavedVariablesFirst: true
 ## X-RGX-Framework-MinVersion: 2.19.0
 ## RequiredDeps: RGX-Framework
 
-## IconTexture: Interface\AddOns\RGX-Framework\media\logo.tga
+## IconTexture: Interface\AddOns\RGX-Framework\media\square.tga
 
 ## X-Curse-Project-ID: 1795243
 ## X-WoWI-ID: 27305
