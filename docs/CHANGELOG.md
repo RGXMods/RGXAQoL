@@ -1,5 +1,9 @@
 # RGX | Automations
 
+## 2.1.31
+
+- Published to Wago Addons alongside CurseForge and GitHub Releases.
+
 ## 2.1.30
 
 - Use the same square RGX artwork in the AddOns list and the settings header, and group Automations with the other RGX addons.
