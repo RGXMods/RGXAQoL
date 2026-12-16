@@ -55,7 +55,7 @@ check(toc:find("## Title: |cff8B1538RGX|r |cffffffff|||r |cffffffffAutomations|r
 check(toc:find("## X-DisplayName: RGX | Automations", 1, true), "publishing metadata uses the new brand")
 check(toc:find("## SavedVariables: RGXQoLDB", 1, true) and read(".pkgmeta"):find("package-as: RGXQoL", 1, true), "existing installs keep their folder and settings")
 check(src:find("compartmentText = RGXQoLLC.BrandTitle", 1, true) and src:find("sidebarTitle = RGXQoLLC.BrandTitle", 1, true), "the compartment and sidebar take the same brand")
-check(toc:find("IconTexture: Interface\\AddOns\\RGX-Framework\\media\\logo.tga", 1, true), "the TOC uses the RGX-Framework icon")
+check(toc:find("IconTexture: Interface\\AddOns\\RGX-Framework\\media\\square.tga", 1, true), "the TOC uses the same square RGX icon as the options header")
 check(src:find("RGX-Framework\\\\media\\\\round.tga", 1, true) and src:find("RGX-Framework\\\\media\\\\square.tga", 1, true), "minimap and chat use round.tga, the panel uses square.tga")
 check(io.open("media/icon.tga") == nil and io.open("RGXQoL.blp") == nil, "AQoL ships no icon file of its own")
 local fwMaj, fwMin = toc:match("X%-RGX%-Framework%-MinVersion: (%d+)%.(%d+)")

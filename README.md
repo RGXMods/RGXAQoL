@@ -2,15 +2,15 @@
 
 <img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/logo.png" alt="RGX logo" width="144">
 
-# <span style="color:#8B1538">R</span><span style="color:#8B1538">G</span><span style="color:#8B1538">X</span> <span style="color:#3598db">|</span> <span style="color:#ED6B85">Automations</span>
+# <span style="color:#8B1538">RGX</span> | Automations
 
 ### <span style="color:#e67e23">Quality-of-life automation for WoW Forever</span>
 
-[![Release](https://img.shields.io/github/v/release/RGXMods/RGXQoL?style=for-the-badge&logo=github&color=8B1538)](https://github.com/RGXMods/RGXQoL/releases)
+[![Release](https://img.shields.io/github/v/release/RGXMods/RGXAQoL?style=for-the-badge&logo=github&color=8B1538)](https://github.com/RGXMods/RGXAQoL/releases)
 [![WoW Forever](https://img.shields.io/badge/WoW-Forever-58be81?style=for-the-badge&logo=worldofwarcraft&logoColor=white)](https://worldofwarcraft.blizzard.com/)
-[![License](https://img.shields.io/github/license/RGXMods/RGXQoL?style=for-the-badge&color=2dc26b)](LICENSE)
+[![License](https://img.shields.io/github/license/RGXMods/RGXAQoL?style=for-the-badge&color=2dc26b)](LICENSE)
 
-[![CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=flat-square&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/rgx-aqol)
+[![CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=flat-square&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/rgx-automations)
 [![Discord](https://img.shields.io/badge/Discord-RealmGX-5865f2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/N7kdKAHVVF)
 
 **[Features](#features) | [Installation](#installation) | [Commands](#commands) | [Compatibility](#compatibility) | [Support](#support)**
@@ -63,7 +63,7 @@ toggles the same page.
 
 ## <span style="color:#8B1538">Installation</span>
 
-1. Install Automations from [CurseForge](https://www.curseforge.com/wow/addons/rgx-aqol) or [GitHub Releases](https://github.com/RGXMods/RGXQoL/releases).
+1. Install Automations from [CurseForge](https://www.curseforge.com/wow/addons/rgx-automations) or [GitHub Releases](https://github.com/RGXMods/RGXAQoL/releases).
 2. Install the required [RGX-Framework](https://github.com/RGXMods/RGX-Framework) dependency if your addon manager does not resolve it automatically.
 3. Copy the folder into `Interface/AddOns` as `RGXQoL` if you install manually.
 4. Launch Forever, enable both addons, and type `/qol`.
@@ -97,7 +97,7 @@ unchanged.
 ## <span style="color:#8B1538">Support</span>
 
 - **Discord:** [RealmGX](https://discord.gg/N7kdKAHVVF)
-- **Issues and source:** [GitHub](https://github.com/RGXMods/RGXQoL)
+- **Issues and source:** [GitLab](https://gitlab.dicematrix.cloud/rgxmods/warcraft/RGXAQoL)
 - **Development:** [GitLab](https://gitlab.dicematrix.cloud/rgxmods/warcraft/RGXAQoL)
 
 ## <span style="color:#8B1538">License</span>

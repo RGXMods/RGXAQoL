@@ -1,9 +1,7 @@
 name: Package and Release
 
-# Packages tagged commits with the in-house packager (tools/release) and
-# publishes to GitHub, CurseForge, Wago and WoWInterface. A site is skipped when its project ID
-# (X-Curse-Project-ID, X-Wago-ID, X-WoWI-ID in RGXQoL.toc) or its token secret
-# is missing.
+# Packages tagged commits with the in-house packager and publishes to the
+# stores configured in RGXQoL.toc.
 
 on:
   push:
@@ -22,6 +20,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Check out the shared release publisher
+        uses: actions/checkout@v4
+        with:
+          repository: RGXMods/RGX-Framework
+          ref: 114bd2054a56b7aaddd26e0e0065dc270949d469
+          path: .framework-source
+          persist-credentials: false
 
       - name: Verify tag matches the TOC
         shell: bash
@@ -53,7 +59,7 @@ jobs:
           tag="${GITHUB_REF#refs/tags/}"
           case "$tag" in *-alpha*) type=alpha ;; *-beta*) type=beta ;; *) type=release ;; esac
           version="$(grep -oP '^## Version:\s*\K.*' RGXQoL.toc | tr -d '\r')"
-          node tools/release/publish-release.mjs \
+          node .framework-source/tools/release/publish-release.mjs \
             --toc RGXQoL.toc \
             --archive "artifacts/RGXQoL-v${version#v}.zip" \
             --tag "$tag" \

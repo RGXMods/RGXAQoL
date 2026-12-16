@@ -1,4 +1,9 @@
-# RGX | AQoL
+# RGX | Automations
+
+## 2.1.30
+
+- Use the same square RGX artwork in the AddOns list and the settings header, and group Automations with the other RGX addons.
+- Use the shared release publisher so public release titles display a single separator.
 
 ## 2.1.29
 
